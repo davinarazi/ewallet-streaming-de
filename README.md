@@ -1,6 +1,6 @@
 # 💳 E-Wallet Real-Time Data Pipeline
 
-> An end-to-end **streaming data pipeline** for simulated e-wallet transactions enriched with **live Bitcoin prices**, from event generation to business dashboards. Built entirely on free tools (**Rp0 / $0**).
+> An end-to-end **streaming data pipeline** for simulated e-wallet transactions enriched with **live Bitcoin prices (IDR)**, from event generation to business dashboards. Built entirely on free tools (**Rp0 / $0**).
 
 ![Status](https://img.shields.io/badge/status-in%20progress-yellow)
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
@@ -39,7 +39,7 @@ Digital wallets process thousands of transactions every minute: top-ups, merchan
 This project simulates that environment:
 
 - A **fake e-wallet API** continuously emits realistic transactions.
-- A **live BTC price feed** from Coinbase enriches crypto purchases with real market data.
+- A **live BTC/IDR price feed** from Indodax (Indonesian exchange) enriches crypto purchases with real market data.
 - Events flow through **Kafka** and **Spark Structured Streaming**, land in a **Parquet data lake**, are loaded into **BigQuery**, modelled with **dbt**, and served to **Looker Studio** and **ClickHouse**.
 - Every component is orchestrated, tested and **logged**.
 
@@ -68,7 +68,7 @@ This project simulates that environment:
 flowchart LR
     subgraph Generation
         A[Fake E-Wallet API<br/>FastAPI]
-        B[Coinbase<br/>live BTC price]
+        B[Indodax<br/>live BTC/IDR price]
     end
 
     subgraph Ingestion
@@ -114,7 +114,7 @@ flowchart LR
 | Layer | Tool | Why this tool |
 |---|---|---|
 | Generation | **FastAPI** | Lightweight Python API that streams fake transactions |
-| Generation | **Coinbase WebSocket** | Free, real, live BTC/USD trades, no API key needed |
+| Generation | **Indodax public API** | Free, real BTC/IDR price, no API key, reachable from Indonesia |
 | Ingestion | **Apache Kafka** (Docker) | Durable buffer that decouples producers from consumers |
 | Ingestion / Transformation | **Spark Structured Streaming** | Parses JSON, cleans data, computes 1-minute fraud windows |
 | Storage | **Parquet** | Columnar, compressed, cheap to load into a warehouse |
@@ -163,8 +163,8 @@ Example event:
 | Field | Type | Example |
 |---|---|---|
 | `event_time` | TIMESTAMP | `2026-12-20T13:40:05Z` |
-| `product_id` | STRING | `BTC-USD` |
-| `price_usd` | FLOAT64 | `97250.12` |
+| `pair` | STRING | `btcidr` |
+| `price_idr` | INT64 | `1650000000` |
 
 `buy_crypto` transactions are joined to the latest BTC price to compute `btc_amount`.
 
@@ -175,7 +175,7 @@ Example event:
 | # | Stage | Frequency | Input → Output |
 |---|---|---|---|
 | 1 | API emits transactions | ~1 event/second | — → HTTP stream |
-| 2 | Producer publishes events | continuous | API + Coinbase → Kafka topics |
+| 2 | Producer publishes events | continuous | API + Indodax → Kafka topics |
 | 3 | Spark parses, validates, flags fraud | micro-batch every 1 min | Kafka → `data/lake/*.parquet` |
 | 4 | Airflow loads new files | every 15 min | Parquet → BigQuery `raw_*` |
 | 5 | dbt builds and tests models | every 15 min (after load) | `raw_*` → `stg_`, `int_`, `fct_`, `dim_` |
@@ -274,7 +274,7 @@ Standard log format:
 ```
 ewallet-streaming-de/
 ├── api/                # FastAPI fake e-wallet generator
-├── producer/           # Publishes API + Coinbase events to Kafka
+├── producer/           # Publishes API + Indodax events to Kafka
 ├── spark_jobs/         # Spark Structured Streaming jobs
 ├── dags/               # Airflow DAGs
 ├── dbt/                # dbt project (models, tests, docs)
@@ -321,7 +321,7 @@ Open Airflow at `http://localhost:8080` and enable the DAG.
 |---|---|---|---|
 | Kafka, Spark, Airflow, ClickHouse | Self-hosted in Docker | Rp0 | Limited by laptop RAM |
 | BigQuery | Sandbox (no billing account) | Rp0 | 10 GiB storage, 1 TiB query/month, tables expire after 60 days |
-| Coinbase price feed | Public WebSocket | Rp0 | No key required |
+| Indodax price feed | Public REST API | Rp0 | No key required |
 | Looker Studio | Free | Rp0 | — |
 | GitHub | Public repo | Rp0 | — |
 
@@ -335,6 +335,7 @@ At ~1 event/second (~86k rows/day, roughly 10-20 MB/day), the 10 GiB storage lim
 |---|---|---|
 | Spark writes Parquet, Airflow loads to BigQuery | BigQuery Sandbox **does not allow streaming inserts** | Warehouse is near real-time (~15 min), not real-time |
 | dbt models materialised as `table` (full rebuild) | BigQuery Sandbox **does not allow DML** (`MERGE`, `UPDATE`) | Rebuild cost grows with data; fine at this size |
+| Indodax instead of Coinbase for BTC price | Coinbase is blocked by Indonesian ISPs; Indodax also gives price in IDR directly | Polling REST every few seconds instead of a push WebSocket |
 | ClickHouse self-hosted instead of ClickHouse Cloud | Cloud is only a 30-day trial | Only reachable on the local machine |
 | Kafka between API and Spark | Decouples producer and consumer; no data loss if Spark restarts | One more service to run |
 | Services started in groups | 16 GB RAM cannot comfortably run everything at once | Slightly more manual steps |
@@ -344,7 +345,7 @@ At ~1 event/second (~86k rows/day, roughly 10-20 MB/day), the 10 GiB storage lim
 ## 🗺 Roadmap
 
 - [ ] **Phase 0** — Repo, README, `.gitignore`, logging setup
-- [ ] **Phase 1** — Fake e-wallet API (FastAPI) + Coinbase price client
+- [ ] **Phase 1** — Fake e-wallet API (FastAPI) + Indodax price client
 - [ ] **Phase 2** — Kafka in Docker + Python producer
 - [ ] **Phase 3** — Spark Structured Streaming → Parquet lake + fraud flag
 - [ ] **Phase 4** — Airflow DAG: load to BigQuery
