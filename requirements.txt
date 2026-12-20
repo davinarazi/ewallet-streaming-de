@@ -7,6 +7,7 @@ click==8.5.1
 fastapi==0.168.3
 h11==0.16.0
 idna==3.22
+kafka-python==3.0.13
 opentelemetry-api==1.46.2
 pydantic==2.14.4
 pydantic_core==2.50.5
