@@ -1,6 +1,6 @@
 from pyspark.sql.functions import to_timestamp,window,count,col
 
-from spark_jobs.common import SKEMA_TRX, baca_kafka, buat_spark
+from spark_jobs.common import SKEMA_TRX, baca_kafka, buat_spark,pantau
 
 spark = buat_spark("stream_fraud")
 trx = baca_kafka(spark, "transaksi", SKEMA_TRX).withColumn(
@@ -29,7 +29,6 @@ query = (
     .trigger(processingTime="1 minute")
     .start()
 )
-query.awaitTermination()
-
+pantau(query, "spark_fraud")
 
 

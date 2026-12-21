@@ -1,7 +1,9 @@
+import time
 import pyspark
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, from_json
 from pyspark.sql.types import LongType, StringType, StructField, StructType
+from utils.logger import get_logger
 
 KAFKA_PKG = f"org.apache.spark:spark-sql-kafka-0-10_2.13:{pyspark.__version__}"
 
@@ -48,3 +50,22 @@ def baca_kafka(spark, topic, skema):
         df.select(from_json(col("value").cast("string"), skema).alias("data"))
         .select("data.*")
     )
+
+
+
+
+def pantau(query, nama):
+    log = get_logger(nama)
+    log.info("stream started")
+    batch_terakhir = -1
+    try:
+        while query.isActive:
+            p = query.lastProgress
+            if p and p["batchId"] != batch_terakhir:
+                batch_terakhir = p["batchId"]
+                log.info(f"batch={p['batchId']} rows={p['numInputRows']}")
+            time.sleep(10)
+        log.error(f"stream stopped: {query.exception()}")
+    except KeyboardInterrupt:
+        log.info("stopping stream")
+        query.stop()

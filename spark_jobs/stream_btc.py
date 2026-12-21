@@ -1,6 +1,6 @@
 from pyspark.sql.functions import timestamp_seconds
 
-from spark_jobs.common import SKEMA_BTC, baca_kafka, buat_spark
+from spark_jobs.common import SKEMA_BTC, baca_kafka, buat_spark, pantau
 
 spark = buat_spark('stream_btc')
 btc = baca_kafka(spark, 'harga_btc', SKEMA_BTC).withColumn("price_time", timestamp_seconds("server_time"))
@@ -12,6 +12,5 @@ query = (
     .trigger(processingTime="1 minute")
     .start()
 )
-query.awaitTermination()
-
+pantau(query, "spark_btc")
 
