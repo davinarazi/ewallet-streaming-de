@@ -59,7 +59,7 @@ def aliran_transaksi():
         else:
             daftar = [buat_transaksi()]
         for trx in daftar:
-            log.info(f"streamed {trx['trx_id']} type={trx['trx_type']}")
+            log.info(f"streamed {trx['trx_id']} user={trx['user_id']} type={trx['trx_type']}")
             yield json.dumps(trx) + "\n"
         time.sleep(1)
 
