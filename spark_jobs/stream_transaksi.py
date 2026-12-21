@@ -18,8 +18,10 @@ SKEMA_TRX = StructType([
 ])
 
 spark = (
-    SparkSession.builder.appName("baca_kafka")
+    SparkSession.builder.appName("stream_transaksi")
     .config("spark.jars.packages", KAFKA_PKG)
+    .config("spark.driver.host", "127.0.0.1")
+    .config("spark.driver.bindAddress", "127.0.0.1")
     .getOrCreate()
 )
 spark.sparkContext.setLogLevel("WARN")
