@@ -32,6 +32,18 @@ def buat_transaksi():
         "status": "failed" if random.random() < 0.03 else "success",
     }
 
+def serangan_fraud():
+    pelaku = f"U-{random.randint(1, 500):04d}"
+    hasil = []
+    for _ in range(random.randint(6, 10)):
+        trx = buat_transaksi()
+        trx["user_id"] = pelaku
+        trx["trx_type"] = "transfer"
+        trx["merchant"] = None
+        trx["receiver_id"] = f"U-{random.randint(1, 500):04d}"
+        hasil.append(trx)
+    return hasil
+
 
 @app.get("/transaction")
 def ambil_transaksi():
@@ -41,9 +53,14 @@ def ambil_transaksi():
 
 def aliran_transaksi():
     while True:
-        trx = buat_transaksi()
-        log.info(f"streamed {trx['trx_id']} type={trx['trx_type']}")
-        yield json.dumps(trx) + "\n"
+        if random.random() < 0.01:
+            daftar = serangan_fraud()
+            log.warning(f"fraud burst by {daftar[0]['user_id']} x{len(daftar)}")
+        else:
+            daftar = [buat_transaksi()]
+        for trx in daftar:
+            log.info(f"streamed {trx['trx_id']} type={trx['trx_type']}")
+            yield json.dumps(trx) + "\n"
         time.sleep(1)
 
 
