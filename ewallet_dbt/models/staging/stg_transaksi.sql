@@ -12,6 +12,7 @@ select
     user_id,
     trx_type                                as transaction_type,
     amount_idr,
+    to_hex(md5(merchant))                   as merchant_id,
     merchant                                as merchant_name,
     receiver_id,
     city,

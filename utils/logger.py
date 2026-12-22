@@ -21,5 +21,5 @@ def get_logger(name):
 
         logger.addHandler(ke_layar)
         logger.addHandler(ke_file)
-
+        
     return logger
