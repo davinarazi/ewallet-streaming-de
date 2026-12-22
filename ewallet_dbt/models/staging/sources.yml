@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: ewallet
+    database: ewallet-streaming
+    schema: ewallet
+    tables:
+      - name: raw_transaksi
+      - name: raw_harga_btc
+      - name: raw_fraud_alerts
