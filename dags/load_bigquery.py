@@ -3,6 +3,8 @@ from datetime import datetime, timedelta
 from airflow.sdk import dag, task
 
 from bq_loader import cek_kesegaran, muat_folder
+from ch_sync import sinkron_clickhouse
+
 
 @dag(
     dag_id="load_bigquery",
@@ -24,7 +26,7 @@ def load_bigquery():
     @task
     def load_fraud():
         return muat_folder("fraud_alerts", "raw_fraud_alerts")
-    
+
     @task(retries=0)
     def cek_transaksi():
         cek_kesegaran("transaksi")
@@ -33,8 +35,6 @@ def load_bigquery():
     def cek_btc():
         cek_kesegaran("harga_btc")
 
-    cek_transaksi()
-    cek_btc()
     @task.bash
     def dbt_build():
         return (
@@ -44,7 +44,13 @@ def load_bigquery():
             "--log-path /opt/airflow/logs/dbt"
         )
 
-    [load_transaksi(), load_btc(), load_fraud()] >> dbt_build()
+    @task
+    def sync_clickhouse():
+        sinkron_clickhouse()
+
+    [load_transaksi(), load_btc(), load_fraud()] >> dbt_build() >> sync_clickhouse()
+    cek_transaksi()
+    cek_btc()
 
 
 load_bigquery()

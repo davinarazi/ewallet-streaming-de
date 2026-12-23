@@ -15,6 +15,9 @@ services:
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       GOOGLE_APPLICATION_CREDENTIALS: /opt/airflow/secrets/gcp-key.json
       GCP_PROJECT: ${GCP_PROJECT}
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_USER: analyst
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
     volumes:
       - ./dags:/opt/airflow/dags
       - ./data:/opt/airflow/project_data
@@ -22,3 +25,20 @@ services:
       - ./logs/airflow:/opt/airflow/logs
       - ./ewallet_dbt:/opt/airflow/ewallet_dbt
       - ./dbt_profiles:/opt/airflow/dbt_profiles:ro
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    container_name: clickhouse
+    ports:
+      - "8124:8123"
+    environment:
+      CLICKHOUSE_DB: ewallet
+      CLICKHOUSE_USER: analyst
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+    ulimits:
+      nofile: {soft: 262144, hard: 262144}
+
+volumes:
+  clickhouse_data:
