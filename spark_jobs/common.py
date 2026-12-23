@@ -51,8 +51,17 @@ def baca_kafka(spark, topic, skema):
         .select("data.*")
     )
 
-
-
+def baca_kafka_mentah(spark, topic, skema):
+    return (
+        spark.readStream.format("kafka")
+        .option("kafka.bootstrap.servers", "localhost:9092")
+        .option("subscribe", topic)
+        .option("startingOffsets", "earliest")
+        .load()
+        .selectExpr("CAST(value AS STRING) AS raw")
+        .withColumn("data", from_json(col("raw"), skema))
+        .select("raw", "data.*")
+    )
 
 def pantau(query, nama):
     log = get_logger(nama)

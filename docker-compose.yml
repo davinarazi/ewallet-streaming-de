@@ -14,7 +14,7 @@ services:
     environment:
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       GOOGLE_APPLICATION_CREDENTIALS: /opt/airflow/secrets/gcp-key.json
-      GCP_PROJECT: ewallet-streaming
+      GCP_PROJECT: ${GCP_PROJECT}
     volumes:
       - ./dags:/opt/airflow/dags
       - ./data:/opt/airflow/project_data
