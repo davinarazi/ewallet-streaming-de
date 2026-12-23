@@ -7,3 +7,12 @@ models:
         data_tests:
           - unique
           - not_null
+  - name: fct_transactions
+    columns:
+      - name: user_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_id
+      

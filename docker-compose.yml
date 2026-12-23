@@ -20,3 +20,5 @@ services:
       - ./data:/opt/airflow/project_data
       - ./secrets:/opt/airflow/secrets:ro
       - ./logs/airflow:/opt/airflow/logs
+      - ./ewallet_dbt:/opt/airflow/ewallet_dbt
+      - ./dbt_profiles:/opt/airflow/dbt_profiles:ro

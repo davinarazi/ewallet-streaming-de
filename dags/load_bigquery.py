@@ -35,9 +35,16 @@ def load_bigquery():
 
     cek_transaksi()
     cek_btc()
-    load_transaksi()
-    load_btc()
-    load_fraud()
+    @task.bash
+    def dbt_build():
+        return (
+            "cd /opt/airflow/ewallet_dbt && "
+            "/home/airflow/dbt_venv/bin/dbt build "
+            "--profiles-dir /opt/airflow/dbt_profiles "
+            "--log-path /opt/airflow/logs/dbt"
+        )
+
+    [load_transaksi(), load_btc(), load_fraud()] >> dbt_build()
 
 
 load_bigquery()

@@ -6,5 +6,9 @@ sources:
     schema: ewallet
     tables:
       - name: raw_transaksi
+        config:
+          loaded_at_field: event_time
+          freshness:
+            warn_after: {count: 30, period: minute}
       - name: raw_harga_btc
       - name: raw_fraud_alerts

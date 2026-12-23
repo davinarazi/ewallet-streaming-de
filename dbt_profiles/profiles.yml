@@ -1,0 +1,12 @@
+ewallet_dbt:
+  target: docker
+  outputs:
+    docker:
+      type: bigquery
+      method: service-account
+      keyfile: /opt/airflow/secrets/gcp-key.json
+      project: ewallet-streaming
+      dataset: ewallet_dbt
+      location: asia-southeast2
+      threads: 4
+      job_execution_timeout_seconds: 300
